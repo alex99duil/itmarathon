@@ -24,12 +24,14 @@ services:
        context: ./backend/ApiService
        dockerfile: Dockerfile
      depends_on:
-      db:
-        condition: service_healthy
+       db:
+        condition: service_started
+        # condition: service_healthy
      restart: always
+     env_file: .env
      environment:
        ASPNETCORE_ENVIRONMENT: Development
-       ConnectionStrings__DbConnectionString: ${CONNECTIONSTRINGS__DBCONNECTIONSTRING}
+       ConnectionStrings__DbConnectionString: "Host=db;Port=5432;Database=${PSQL_DB};Username=${PSQL_USER};Password=${PSQL_PASSWORD}"
      ports:
        - "8080:8080"
      networks:
@@ -40,6 +42,7 @@ services:
      restart: always
      # set shared memory limit when using docker compose
      shm_size: 128mb
+     env_file: .env
      environment:
        POSTGRES_USER: ${PSQL_USER}
        POSTGRES_PASSWORD: ${PSQL_PASSWORD}
